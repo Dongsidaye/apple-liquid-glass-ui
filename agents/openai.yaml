@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apple Liquid Glass UI"
+  short_description: "苹果设计美学（同心圆角、整块液态玻璃、物理动效与直操）UI 设计标准"
+  default_prompt: "按 Apple Liquid Glass 设计美学标准（严格同心圆角、整块一体式液态玻璃、物理弹簧动效、浅色日间薄晶基准）审校或设计这套界面。"

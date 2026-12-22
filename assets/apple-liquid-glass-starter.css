@@ -1,0 +1,334 @@
+/* ==========================================================================
+   Apple Liquid Glass UI Starter Tokens & Core Primitives
+   - 严格同心圆角阶梯：R_inner = max(0, R_outer - padding)（全站统一圆弧曲率）
+   - 整块一体式二级弹层液态玻璃（零 6px 内缩双层灰底断层）
+   - 默认日间轻盈薄晶黄金配比（遮罩 76% / 浮岛 84% / 弹层 62%）+ 完整黑夜双模
+   - 苹果物理阻尼弹簧曲线 + 跟随选中元素上方的悬浮编辑横条 + AutoCAD 双模式框选
+   ========================================================================== */
+
+:root {
+  --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+  /* 1. 严格同心圆角阶梯 (R_inner = R_outer - padding) */
+  --r-island: 28px;      /* 外层悬浮浮岛 (pad=10) */
+  --r-card: 18px;        /* 28 - 10：卡片 / 缩略项 (pad=6 or 8) */
+  --r-thumb: 12px;       /* 18 - 6：卡片内缩略预览帧 */
+  --r-ctrl: 10px;        /* 18 - 8：卡片内全部按钮/下拉/输入框/预览盒 */
+  --r-ctrl-in: 4px;      /* 10 - 6：预览盒内嵌图元与小按钮 */
+  --r-menu: 20px;        /* 二级下拉菜单 (pad=6 或网格弹层 pad=10) */
+  --r-menu-item: 14px;   /* 20 - 6：下拉菜单选项 */
+  --r-swatch: 10px;      /* 20 - 10：网格弹层选卡 (pad=4) */
+  --r-swatch-in: 6px;    /* 10 - 4：选卡内缩略图 */
+  --r-float-bar: 16px;   /* 上下文悬浮编辑横条 (pad=5) */
+  --r-float-btn: 11px;   /* 16 - 5：悬浮横条内按钮 */
+  --r-modal: 28px;       /* 模态弹窗 (pad=12) */
+  --r-modal-card: 16px;  /* 28 - 12：弹窗卡片 (pad=6) */
+  --r-modal-thumb: 10px; /* 16 - 6：弹窗卡片内图 */
+  --r-pill: 999px;
+
+  /* 2. 苹果物理阻尼弹簧时间函数 */
+  --spring-snappy: linear(
+    0, 0.012 1.8%, 0.052 3.8%, 0.21 8.2%, 0.56 15.5%,
+    0.84 22.8%, 0.99 29.5%, 1.045 36%, 1.04 43%,
+    1.015 52%, 0.996 63%, 0.998 78%, 1
+  );
+  --spring-fluid: linear(
+    0, 0.008 1.5%, 0.036 3.5%, 0.16 7.5%, 0.44 14%,
+    0.73 21%, 0.92 28.5%, 1.015 36.5%, 1.032 43.5%,
+    1.018 52%, 1.001 64%, 0.999 80%, 1
+  );
+  --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 3. 默认日间薄晶黄金通透度配比 */
+  --wall-veil-alpha: 0.76;   /* 背景柔化遮罩 76% */
+  --glass-scrim-scale: 0.41; /* 主浮岛晶透度 84% */
+  --overlay-alpha: 0.42;     /* 弹出菜单通透度 62% */
+  --overlay-blur: 13.4px;
+  --ov-bevel: 6px;
+
+  /* 默认浅色日间模式 (Light Liquid Glass · macOS Tahoe) */
+  --studio-bg-color: #dce7f2;
+  --wall-veil-rgb: 236, 243, 250;
+  --lens-scrim-island: rgba(250, 253, 255, calc(0.46 * var(--glass-scrim-scale)));
+  --lens-scrim-capsule: rgba(255, 255, 255, calc(0.28 * var(--glass-scrim-scale)));
+  --lens-scrim-menu: rgba(246, 250, 255, var(--overlay-alpha));
+  --rim-grad: linear-gradient(135deg, rgba(255,255,255,0.68) 0%, rgba(216,236,255,0.26) 24%, rgba(255,255,255,0.08) 54%, rgba(255,255,255,0.46) 100%);
+  --slab-inner: inset 0 1px 1.8px rgba(255,255,255,0.86), inset 0.5px 0 1px rgba(255,255,255,0.45), inset 0 -1px 2px rgba(18,34,58,0.06);
+
+  --ui-text-1: rgba(14, 20, 30, 0.92);
+  --ui-text-2: rgba(28, 38, 54, 0.70);
+  --ui-text-3: rgba(46, 60, 80, 0.52);
+  --ui-card-bg: rgba(255, 255, 255, 0.38);
+  --ui-card-border: rgba(255, 255, 255, 0.68);
+  --ui-ctrl-bg: rgba(255, 255, 255, 0.44);
+  --ui-ctrl-hover: rgba(255, 255, 255, 0.78);
+  --ui-ctrl-border: rgba(15, 23, 42, 0.11);
+  --ui-input-bg: rgba(255, 255, 255, 0.52);
+  --ui-divider: rgba(15, 23, 42, 0.10);
+  --ui-active-bg: rgba(255, 255, 255, 0.86);
+  --ui-active-border: rgba(15, 23, 42, 0.24);
+  --ui-active-text: #0C1118;
+  --ui-shadow-island: 0 14px 40px rgba(18, 34, 58, 0.10), 0 2px 8px rgba(18, 34, 58, 0.05);
+}
+
+/* 黑夜模式 (Dark Liquid Glass) */
+body[data-ui-mode="dark"] {
+  --studio-bg-color: #070a0f;
+  --wall-veil-rgb: 7, 10, 15;
+  --lens-scrim-island: rgba(9, 13, 21, calc(0.42 * var(--glass-scrim-scale)));
+  --lens-scrim-capsule: rgba(9, 13, 21, calc(0.24 * var(--glass-scrim-scale)));
+  --lens-scrim-menu: rgba(14, 19, 30, var(--overlay-alpha));
+  --rim-grad: linear-gradient(135deg, rgba(255,255,255,0.44) 0%, rgba(202,228,255,0.14) 24%, rgba(255,255,255,0.03) 52%, rgba(255,232,214,0.10) 80%, rgba(255,255,255,0.24) 100%);
+  --slab-inner: inset 0 1px 1.2px rgba(255,255,255,0.28), inset 0.5px 0 1px rgba(210,232,255,0.10), inset 0 -1px 2px rgba(0,0,0,0.20);
+
+  --ui-text-1: rgba(255, 255, 255, 0.95);
+  --ui-text-2: rgba(235, 242, 252, 0.72);
+  --ui-text-3: rgba(210, 220, 236, 0.48);
+  --ui-card-bg: rgba(255, 255, 255, 0.048);
+  --ui-card-border: rgba(255, 255, 255, 0.10);
+  --ui-ctrl-bg: rgba(255, 255, 255, 0.072);
+  --ui-ctrl-hover: rgba(255, 255, 255, 0.165);
+  --ui-ctrl-border: rgba(255, 255, 255, 0.13);
+  --ui-input-bg: rgba(8, 11, 16, 0.38);
+  --ui-divider: rgba(255, 255, 255, 0.10);
+  --ui-active-bg: rgba(255, 255, 255, 0.20);
+  --ui-active-border: rgba(255, 255, 255, 0.48);
+  --ui-active-text: #FFFFFF;
+  --ui-shadow-island: 0 16px 46px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.20);
+}
+
+/* ==========================================================================
+   整块一体式液态玻璃弹层原语（0 双层灰底断层）
+   ========================================================================== */
+.lg-overlay-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.lg-overlay-frost {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  backdrop-filter: blur(var(--overlay-blur, 13.4px)) saturate(195%);
+  -webkit-backdrop-filter: blur(var(--overlay-blur, 13.4px)) saturate(195%);
+}
+.lg-overlay-bevel {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(145deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.10) 36%, rgba(255,255,255,0) 70%, rgba(255,255,255,0.18) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.88),
+    inset 1px 1px calc(var(--ov-bevel, 6px) * 1.5) rgba(255, 255, 255, 0.36),
+    inset -1px -1px calc(var(--ov-bevel, 6px) * 1.2) rgba(206, 228, 255, 0.16);
+}
+body[data-ui-mode="dark"] .lg-overlay-bevel {
+  background: linear-gradient(145deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 34%, rgba(255,255,255,0) 68%, rgba(255,255,255,0.07) 100%);
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.36),
+    inset 1px 1px calc(var(--ov-bevel, 6px) * 1.4) rgba(188, 226, 255, 0.12),
+    inset -1px -1px calc(var(--ov-bevel, 6px) * 1.2) rgba(255, 224, 196, 0.08);
+}
+.lg-lens-scrim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: var(--lens-scrim-menu);
+  box-shadow: var(--slab-inner);
+}
+.lg-lens-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  z-index: 2;
+  background: var(--rim-grad);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.62;
+}
+
+/* ==========================================================================
+   跟随选中元素上方的液态玻璃悬浮编辑横条 (R=16, pad=5 -> btn R=11)
+   ========================================================================== */
+.lg-float-bar {
+  position: fixed;
+  z-index: 3600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--r-float-bar);
+  box-shadow: var(--ui-shadow-island);
+}
+.lg-float-bar > *:not(.lg-overlay-glass):not(.lg-lens-scrim):not(.lg-lens-rim) {
+  position: relative;
+  z-index: 3;
+}
+.lg-float-btn {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--r-float-btn);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ui-text-1);
+  font-family: var(--ui-font);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.2s var(--spring-snappy);
+}
+.lg-float-btn:hover { background: var(--ui-ctrl-hover); border-color: var(--ui-ctrl-border); }
+.lg-float-btn.active { background: var(--ui-active-bg); border-color: var(--ui-active-border); color: var(--ui-active-text); font-weight: 700; }
+
+/* AutoCAD / Rhino 双模式框选 */
+.lg-marquee.window { border: 2px solid #2A7FFF; background: rgba(42, 127, 255, 0.14); border-radius: 3px; }
+.lg-marquee.crossing { border: 2px dashed #28C840; background: rgba(40, 200, 64, 0.15); border-radius: 3px; }
+
+/* ==========================================================================
+   静磨砂 → 按清透液态透镜滑块（Rest-Frosted → Press-Clear Lens Morph）
+   配合 assets/liquid-spring-engine.js 的 upgradeLiquidSliders() 使用
+   ========================================================================== */
+.lg-slider-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 26px;
+  user-select: none;
+  touch-action: none;
+  --pct: 50%;
+  --lens-clear: 0;
+  --lens-sx: 1;
+  --lens-sy: 1;
+}
+.lg-slider-wrap > input[type="range"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 3;
+}
+.lg-slider-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.10), 0 1px 0 rgba(255, 255, 255, 0.52);
+  overflow: hidden;
+  pointer-events: none;
+}
+body[data-ui-mode="dark"] .lg-slider-track {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.lg-slider-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--pct);
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(10, 132, 255, 0.72), rgba(56, 189, 248, 0.92));
+  box-shadow: 0 0 10px rgba(10, 132, 255, calc(0.18 + var(--lens-clear) * 0.34));
+  pointer-events: none;
+}
+.lg-slider-lens {
+  position: absolute;
+  top: 50%;
+  left: var(--pct);
+  width: 28px;
+  height: 18px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 2;
+  transform: translate(-50%, -50%)
+    scale(calc(1 + var(--lens-clear) * 0.24))
+    scaleX(var(--lens-sx))
+    scaleY(var(--lens-sy));
+  background: rgba(255, 255, 255, calc(0.94 - var(--lens-clear) * 0.68));
+  border: 1px solid rgba(255, 255, 255, calc(0.96 - var(--lens-clear) * 0.14));
+  backdrop-filter: blur(calc(var(--lens-clear) * 4px)) saturate(calc(100% + var(--lens-clear) * 110%)) brightness(calc(1 + var(--lens-clear) * 0.08));
+  -webkit-backdrop-filter: blur(calc(var(--lens-clear) * 4px)) saturate(calc(100% + var(--lens-clear) * 110%)) brightness(calc(1 + var(--lens-clear) * 0.08));
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, calc(0.95 - var(--lens-clear) * 0.10)),
+    inset 0 -2px 4px rgba(10, 132, 255, calc(var(--lens-clear) * 0.22)),
+    0 calc(2px + var(--lens-clear) * 5px) calc(6px + var(--lens-clear) * 12px) rgba(15, 23, 42, calc(0.14 + var(--lens-clear) * 0.14));
+  transition: background-color 0.16s ease;
+}
+body[data-ui-mode="dark"] .lg-slider-lens {
+  background: rgba(242, 248, 255, calc(0.90 - var(--lens-clear) * 0.72));
+  border-color: rgba(255, 255, 255, calc(0.82 - var(--lens-clear) * 0.12));
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 4px rgba(125, 211, 252, calc(var(--lens-clear) * 0.28)),
+    0 calc(2px + var(--lens-clear) * 6px) calc(8px + var(--lens-clear) * 14px) rgba(0, 0, 0, calc(0.36 + var(--lens-clear) * 0.24));
+}
+
+/* ==========================================================================
+   触感拨片开关（静磨砂 → 按清透变形）
+   ========================================================================== */
+.lg-switch-input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: rgba(15, 23, 42, 0.14);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.14);
+  transition: background 0.26s ease, border-color 0.26s ease, box-shadow 0.26s ease;
+}
+.lg-switch-input:checked {
+  background: linear-gradient(135deg, #30D158, #28C840);
+  border-color: rgba(48, 209, 88, 0.65);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.42), 0 0 12px rgba(48, 209, 88, 0.28);
+}
+.lg-switch-input::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: inset 0 1px 1.5px #fff, 0 2px 5px rgba(15, 23, 42, 0.18);
+  transition: transform 0.42s var(--spring-snappy), width 0.24s var(--spring-snappy), background 0.18s ease, box-shadow 0.22s ease;
+}
+.lg-switch-input:checked::after {
+  transform: translateX(14px);
+}
+.lg-switch-input:active::after {
+  width: 28px;
+  background: rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(4px) saturate(190%) brightness(1.08);
+  -webkit-backdrop-filter: blur(4px) saturate(190%) brightness(1.08);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.92),
+    inset 0 -1.5px 3px rgba(48, 209, 88, 0.26),
+    0 5px 14px rgba(15, 23, 42, 0.24);
+}
+.lg-switch-input:checked:active::after {
+  transform: translateX(10px);
+}
+
+/* 弹簧指针微牵引状态 */
+.is-pulling {
+  will-change: transform;
+}

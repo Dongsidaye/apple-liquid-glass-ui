@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apple Liquid Glass UI v1.1.0 · 交互式设计规范与物理控件示例</title>
+  <link rel="stylesheet" href="../assets/apple-liquid-glass-starter.css" />
+  <style>
+    /* 暖白画廊色温覆盖（严格遵循 SKILL.md 暖中性基准，杜绝冷蓝灰） */
+    :root {
+      --studio-bg-color: #F6F3EC;
+      --wall-veil-rgb: 247, 244, 238;
+      --ui-text-1: #1D1D1F;
+      --ui-text-2: rgba(29, 29, 31, 0.72);
+      --ui-text-3: rgba(29, 29, 31, 0.52);
+      --ui-shadow-island: 0 14px 40px rgba(28, 24, 18, 0.08), 0 2px 8px rgba(28, 24, 18, 0.04);
+      --accent-blue: #0071E3;
+      --accent-ok: #147A4B;
+      --accent-err: #C8232C;
+    }
+    body[data-ui-mode="dark"] {
+      --studio-bg-color: #161615;
+      --wall-veil-rgb: 20, 20, 19;
+      --ui-text-1: rgba(255, 255, 255, 0.95);
+      --ui-text-2: rgba(244, 242, 238, 0.74);
+      --ui-text-3: rgba(226, 223, 216, 0.52);
+      --accent-blue: #64D2FF;
+      --accent-ok: #30D158;
+      --accent-err: #FF6961;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--ui-font);
+      color: var(--ui-text-1);
+      background:
+        radial-gradient(900px 600px at 14% 12%, rgba(249, 209, 119, 0.22), transparent 62%),
+        radial-gradient(800px 600px at 86% 18%, rgba(100, 185, 255, 0.16), transparent 60%),
+        radial-gradient(760px 540px at 52% 88%, rgba(168, 214, 182, 0.18), transparent 64%),
+        var(--studio-bg-color);
+      padding: 20px 28px 34px;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+    body[data-ui-mode="dark"] {
+      background:
+        radial-gradient(900px 600px at 16% 14%, rgba(249, 209, 119, 0.16), transparent 58%),
+        radial-gradient(840px 620px at 86% 20%, rgba(10, 132, 255, 0.18), transparent 58%),
+        radial-gradient(760px 540px at 52% 88%, rgba(48, 209, 88, 0.12), transparent 62%),
+        var(--studio-bg-color);
+    }
+
+    /* 顶部三岛式光学居中导航（CSS Grid 1fr auto 1fr） */
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .island-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--r-pill);
+      box-shadow: var(--ui-shadow-island);
+    }
+    .island-pill > *:not(.lg-overlay-glass):not(.lg-lens-scrim):not(.lg-lens-rim) { position: relative; z-index: 3; }
+    .topbar-left { justify-self: start; }
+    .topbar-center { justify-self: center; }
+    .topbar-right { justify-self: end; }
+    .brand-dot {
+      width: 24px; height: 24px; border-radius: 999px;
+      background: linear-gradient(135deg, #1D1D1F 0%, #52525B 100%);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #F9D177; font-size: 12px; font-weight: 800;
+    }
+    body[data-ui-mode="dark"] .brand-dot { background: linear-gradient(135deg, #F9D177 0%, #D99B38 100%); color: #161615; }
+    .brand-name { font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; padding-right: 4px; }
+    .ver-pill {
+      font-size: 11px; font-weight: 650; padding: 2px 8px; border-radius: 999px;
+      color: var(--accent-blue); background: rgba(10, 132, 255, 0.12);
+      border: 1px solid rgba(10, 132, 255, 0.25);
+    }
+
+    .glass-btn {
+      height: 30px; padding: 0 13px; border-radius: 999px;
+      border: 1px solid var(--ui-ctrl-border);
+      background: var(--ui-ctrl-bg);
+      color: var(--ui-text-1);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.18s ease, transform 0.22s var(--spring-snappy);
+    }
+    .glass-btn:hover { background: var(--ui-ctrl-hover); }
+    .glass-btn.active {
+      background: var(--ui-active-bg); border-color: var(--ui-active-border); color: var(--ui-active-text);
+    }
+    .glass-btn.primary {
+      background: linear-gradient(180deg, #1B8755 0%, #146C43 100%);
+      color: #fff; border-color: rgba(255,255,255,0.34);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.45), 0 4px 14px rgba(20, 108, 67, 0.25);
+    }
+    body[data-ui-mode="dark"] .glass-btn.primary {
+      background: linear-gradient(180deg, #E88224 0%, #C86114 100%);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.42), 0 4px 16px rgba(232, 130, 36, 0.30);
+    }
+
+    /* 主网格：两行高定面板展示 */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    /* 悬浮主浮岛：R_outer = 28px, padding = 10px */
+    .lg-island {
+      position: relative;
+      border-radius: var(--r-island);
+      padding: 10px;
+      box-shadow: var(--ui-shadow-island);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lg-island > *:not(.lg-overlay-glass):not(.lg-lens-scrim):not(.lg-lens-rim) { position: relative; z-index: 3; }
+
+    /* 二级卡片：R = 28 - 10 = 18px, padding = 8px */
+    .lg-card {
+      border-radius: var(--r-card);
+      padding: 8px;
+      background: var(--ui-card-bg);
+      border: 1px solid var(--ui-card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-hd {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 4px 6px 2px;
+    }
+    .card-hd h2 { margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; }
+    .formula-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; color: var(--ui-text-2);
+      padding: 2px 8px; border-radius: 6px;
+      background: var(--ui-ctrl-bg); border: 1px solid var(--ui-ctrl-border);
+    }
+
+    /* 同心圆角可视化阶梯 */
+    .concentric-demo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .c-ring-1 {
+      border-radius: 28px; padding: 10px;
+      background: rgba(0, 113, 227, 0.08);
+      border: 1.5px dashed rgba(0, 113, 227, 0.42);
+    }
+    .c-ring-2 {
+      border-radius: 18px; padding: 8px;
+      background: rgba(20, 122, 75, 0.09);
+      border: 1.5px solid rgba(20, 122, 75, 0.42);
+    }
+    .c-ring-3 {
+      border-radius: 10px; padding: 4px;
+      background: var(--ui-ctrl-bg);
+      border: 1px solid var(--ui-ctrl-border);
+    }
+    .c-ring-4 {
+      border-radius: 6px; padding: 10px 12px;
+      background: var(--ui-input-bg);
+      font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .c-lbl { font-size: 10.5px; font-weight: 650; color: var(--ui-text-2); margin-bottom: 5px; display: flex; justify-content: space-between; }
+
+    /* 正反对比卡（单层一体 vs 双层割裂反模式） */
+    .slab-compare {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .cmp-box {
+      border-radius: var(--r-ctrl); padding: 10px;
+      background: var(--ui-input-bg); border: 1px solid var(--ui-ctrl-border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .cmp-badge-ok { color: var(--accent-ok); font-size: 11px; font-weight: 700; }
+    .cmp-badge-bad { color: var(--accent-err); font-size: 11px; font-weight: 700; }
+    .cmp-preview-good {
+      position: relative; height: 74px; border-radius: 14px; padding: 10px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.52), rgba(255,255,255,0.22));
+      border: 1px solid rgba(255,255,255,0.75);
+      box-shadow: inset 0 1px 1.5px rgba(255,255,255,0.9), 0 8px 20px rgba(28,24,18,0.08);
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600;
+    }
+    body[data-ui-mode="dark"] .cmp-preview-good {
+      background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05));
+      border-color: rgba(255,255,255,0.28);
+    }
+    .cmp-preview-bad {
+      height: 74px; border-radius: 14px; padding: 6px;
+      background: rgba(255,255,255,0.85); border: 1px solid rgba(15,23,42,0.18);
+      display: flex;
+    }
+    .cmp-preview-bad-inner {
+      flex: 1; border-radius: 6px; background: rgba(120,126,136,0.38);
+      display: flex; align-items: center; justify-content: center; font-size: 11.5px; color: var(--ui-text-2);
+    }
+
+    /* 弹簧滑块与开关实操区 */
+    .ctrl-box {
+      border-radius: var(--r-ctrl); padding: 10px 12px;
+      background: var(--ui-input-bg); border: 1px solid var(--ui-ctrl-border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .slider-row { display: flex; flex-direction: column; gap: 5px; }
+    .slider-hd { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+    .slider-hd span:last-child { font-family: ui-monospace, Menlo, monospace; color: var(--accent-blue); }
+    .demo-switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+    .demo-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .demo-switch-track {
+      width: 44px; height: 24px; border-radius: 999px; padding: 2px;
+      background: rgba(120, 128, 140, 0.34); border: 1px solid var(--ui-ctrl-border);
+      display: flex; align-items: center; transition: background 0.25s ease;
+    }
+    .demo-switch input:checked + .demo-switch-track { background: #1B8755; border-color: rgba(255,255,255,0.28); }
+    body[data-ui-mode="dark"] .demo-switch input:checked + .demo-switch-track { background: #30D158; }
+    .demo-switch-thumb {
+      width: 18px; height: 18px; border-radius: 999px; background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22), inset 0 1px 1px rgba(255,255,255,0.9);
+      transform: translateX(0); transition: transform 0.28s var(--spring-snappy);
+    }
+    .demo-switch input:checked + .demo-switch-track .demo-switch-thumb { transform: translateX(20px); }
+
+    /* 上下文悬浮编辑横条（R=16, pad=5 -> button R=11） */
+    .float-bar-demo {
+      position: relative; display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px; border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(28,24,18,0.14);
+      align-self: flex-start;
+    }
+    .float-bar-demo > *:not(.lg-overlay-glass):not(.lg-lens-scrim):not(.lg-lens-rim) { position: relative; z-index: 3; }
+    .fb-btn {
+      height: 28px; padding: 0 10px; border-radius: 11px;
+      border: 1px solid transparent; background: transparent; color: var(--ui-text-1);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .fb-btn.active, .fb-btn:hover { background: var(--ui-ctrl-hover); border-color: var(--ui-ctrl-border); }
+
+    /* 21 动词组件选型矩阵（精选 9 核心动词） */
+    .verb-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .verb-cell {
+      border-radius: var(--r-ctrl); padding: 8px 10px;
+      background: var(--ui-input-bg); border: 1px solid var(--ui-ctrl-border);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .verb-cell strong { font-size: 12px; color: var(--ui-text-1); }
+    .verb-cell span { font-size: 10.5px; color: var(--ui-text-2); }
+
+    /* 底部指标条（细线建筑刊排，拒绝 SaaS 卡片套卡片） */
+    .hairline-strip {
+      max-width: 1480px; margin: 16px auto 0;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--ui-divider);
+      border-bottom: 1px solid var(--ui-divider);
+    }
+    .hl-item { padding: 12px 14px; border-right: 1px solid var(--ui-divider); }
+    .hl-item:last-child { border-right: none; }
+    .hl-num { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .hl-sub { font-size: 11px; color: var(--ui-text-2); margin-top: 2px; }
+  </style>
+</head>
+<body data-ui-mode="light">
+  <header class="topbar">
+    <div class="island-pill topbar-left">
+      <div class="lg-overlay-glass"><div class="lg-overlay-frost"></div><div class="lg-overlay-bevel"></div></div>
+      <div class="lg-lens-scrim"></div><div class="lg-lens-rim"></div>
+      <span class="brand-dot">◈</span>
+      <span class="brand-name">Apple Liquid Glass UI</span>
+      <span class="ver-pill">v1.1.0 · Thin Crystal</span>
+    </div>
+
+    <div class="island-pill topbar-center">
+      <div class="lg-overlay-glass"><div class="lg-overlay-frost"></div><div class="lg-overlay-bevel"></div></div>
+      <div class="lg-lens-scrim"></div><div class="lg-lens-rim"></div>
+      <button type="button" class="glass-btn active">同心圆角</button>
+      <button type="button" class="glass-btn">一体式光学</button>
+      <button type="button" class="glass-btn">阻尼弹簧</button>
+      <button type="button" class="glass-btn">21 动词选型</button>
+    </div>
+
+    <div class="island-pill topbar-right">
+      <div class="lg-overlay-glass"><div class="lg-overlay-frost"></div><div class="lg-overlay-bevel"></div></div>
+      <div class="lg-lens-scrim"></div><div class="lg-lens-rim"></div>
+      <button type="button" id="btnToggleMode" class="glass-btn">切换黑夜模式</button>
+      <button type="button" class="glass-btn primary lg-pull-btn">指针微牵引主按钮</button>
+    </div>
+  </header>
+
+  <main class="stage-grid">
+    <!-- 左浮岛：同心圆角铁律 + 单层一体光学对比 -->
+    <section class="lg-island">
+      <div class="lg-overlay-glass"><div class="lg-overlay-frost"></div><div class="lg-overlay-bevel"></div></div>
+      <div class="lg-lens-scrim"></div><div class="lg-lens-rim"></div>
+
+      <div class="lg-card">
+        <div class="card-hd">
+          <h2>1. 同心圆角几何铁律（Concentric Corner Geometry）</h2>
+          <span class="formula-tag">R_inner = max(0, R_outer - padding)</span>
+        </div>
+        <div class="concentric-demo">
+          <div class="c-ring-1">
+            <div class="c-lbl"><span>Island 浮岛层</span><span>R=28px · pad=10</span></div>
+            <div class="c-ring-2">
+              <div class="c-lbl"><span>Card 卡片层</span><span>R=18px · pad=8</span></div>
+              <div class="c-ring-3">
+                <div class="c-lbl"><span>Control 控件层</span><span>R=10px · pad=4</span></div>
+                <div class="c-ring-4">
+                  <span>Sub-element 内嵌帧</span>
+                  <span style="color:var(--accent-blue)">R=6px</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ctrl-box" style="justify-content:space-between;">
+            <div style="font-size:12px;color:var(--ui-text-2);line-height:1.6;">
+              <strong style="color:var(--ui-text-1);">为什么弧度看起来“一眼高级”？</strong><br />
+              当外层与内层共享同一圆心（半径差严格等于内边距），拐角处的缝隙宽度在 90° 转角全程保持 100% 恒定，消除廉价 UI 的“拐角夹紧”或“外方内圆”割裂感。
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--ui-text-3);margin-bottom:6px;">上下文悬浮编辑横条（外 R=16 · pad=5 → 按钮 R=11）</div>
+              <div class="float-bar-demo">
+                <div class="lg-overlay-glass"><div class="lg-overlay-frost"></div><div class="lg-overlay-bevel"></div></div>
+                <div class="lg-lens-scrim"></div><div class="lg-lens-rim"></div>
+                <button class="fb-btn">思源黑体</button>
+                <button class="fb-btn active">均分</button>
+                <button class="fb-btn">B</button>
+                <button class="fb-btn">间距</button>
+                <button class="fb-btn">复位</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg-card">
+        <div class="card-hd">
+          <h2>2. 整块一体式 4 层液态玻璃 vs 双层灰底反模式</h2>
+          <span class="formula-tag">z: 0 frost/bevel → 1 scrim → 2 rim → 3 content</span>
+        </div>
+        <div class="slab-compare">
+          <div class="cmp-box">
+            <span class="cmp-badge-ok">✓ 推荐：整块连续单层玻璃（0 接缝断层）</span>
+            <div class="cmp-preview-good">
+              <span>全幅 inset:0 连续折射 + 1px 菲涅尔细环</span>
+              <span class="ver-pill">Thin 84%</span>
+            </div>
+          </div>
+          <div class="cmp-box">
+            <span class="cmp-badge-bad">✕ 禁止：外白框 + 内缩灰底双层割裂</span>
+            <div class="cmp-preview-bad">
+              <div class="cmp-preview-bad-inner">inset:6px 切分模糊导致生硬灰色内框</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右浮岛：解析阻尼弹簧控件 + 21 动词组件选型 -->
+    <section class="lg-island">
+      <div class="lg-overlay-glass"><div class="lg-overlay-frost"></div><div class="lg-overlay-bevel"></div></div>
+      <div class="lg-lens-scrim"></div><div class="lg-lens-rim"></div>
+
+      <div class="lg-card">
+        <div class="card-hd">
+          <h2>3. 解析阻尼弹簧与“静磨砂 → 按清透”液滴控件</h2>
+          <span class="formula-tag">ω=26, ζ=0.58 · Zero-Idle</span>
+        </div>
+        <div class="ctrl-box">
+          <div class="slider-row">
+            <div class="slider-hd"><span>背景柔化遮罩 (Wall Veil)</span><span id="vVeil">76%</span></div>
+            <input type="range" min="0" max="95" value="76" data-lbl="vVeil" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-hd"><span>主浮岛晶透度 (Island Clarity)</span><span id="vIsland">84%</span></div>
+            <input type="range" min="20" max="96" value="84" data-lbl="vIsland" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-hd"><span>二级弹层通透度 (Overlay Clarity)</span><span id="vOverlay">62%</span></div>
+            <input type="range" min="20" max="92" value="62" data-lbl="vOverlay" />
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;border-top:1px solid var(--ui-divider);">
+            <span style="font-size:12px;font-weight:600;">自动底色明度反色（Adaptive Surface Legibility）</span>
+            <label class="demo-switch"><input type="checkbox" checked /><span class="demo-switch-track"><span class="demo-switch-thumb"></span></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg-card">
+        <div class="card-hd">
+          <h2>4. 21 动词组件选型速查（节选核心 9 项）</h2>
+          <span class="formula-tag">One Verb → One Primitive</span>
+        </div>
+        <div class="verb-grid">
+          <div class="verb-cell"><strong>Press · 按压</strong><span>硬件玻璃键帽 + 指针牵引</span></div>
+          <div class="verb-cell"><strong>Slide · 滑调</strong><span>静磨砂→按清透液滴滑块</span></div>
+          <div class="verb-cell"><strong>Flip · 切换</strong><span>按压化镜透光拨片开关</span></div>
+          <div class="verb-cell"><strong>Travel · 导航</strong><span>滑动玻璃指示器分段条</span></div>
+          <div class="verb-cell"><strong>Open · 弹出</strong><span>锚点弹性溶解液态下拉</span></div>
+          <div class="verb-cell"><strong>Expand · 模态</strong><span>28px 单块全幅液态弹窗</span></div>
+          <div class="verb-cell"><strong>Drag · 直操</strong><span>8 点选框 + 磁吸参考线</span></div>
+          <div class="verb-cell"><strong>Grow · 悬浮条</strong><span>元素正上方自适应横条</span></div>
+          <div class="verb-cell"><strong>Arrive · 反馈</strong><span>底色自适应轻薄 Toast</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="hairline-strip">
+    <div class="hl-item"><div class="hl-num">#F6F3EC</div><div class="hl-sub">Starlight 暖白画廊基准 · 零冷灰偏色</div></div>
+    <div class="hl-item"><div class="hl-num">76 / 84 / 62%</div><div class="hl-sub">遮罩 / 主浮岛 / 二级弹层黄金通透配比</div></div>
+    <div class="hl-item"><div class="hl-num">pow(rimT, 1.65)</div><div class="hl-sub">弯月面幂次边缘折射 + 对侧暖焦散</div></div>
+    <div class="hl-item"><div class="hl-num">0 FPS Idle</div><div class="hl-sub">弹簧归零自动休眠 · 极低功耗</div></div>
+  </section>
+
+  <script type="module">
+    import { upgradeLiquidSliders, initLiquidButtonPull } from '../assets/liquid-spring-engine.js';
+    upgradeLiquidSliders(document);
+    initLiquidButtonPull('.lg-pull-btn');
+
+    document.querySelectorAll('input[type="range"][data-lbl]').forEach((inp) => {
+      const lbl = document.getElementById(inp.dataset.lbl);
+      inp.addEventListener('input', () => { if (lbl) lbl.textContent = `${inp.value}%`; });
+    });
+    const modeBtn = document.getElementById('btnToggleMode');
+    modeBtn.addEventListener('click', () => {
+      const dark = document.body.dataset.uiMode !== 'dark';
+      document.body.dataset.uiMode = dark ? 'dark' : 'light';
+      modeBtn.textContent = dark ? '切换日间模式' : '切换黑夜模式';
+    });
+  </script>
+</body>
+</html>
